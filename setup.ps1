@@ -1,4 +1,4 @@
-# Fortis Desktop setup script (Windows)
+﻿# Fortis Desktop setup script (Windows)
 # Usage:  right-click -> Run with PowerShell, or:  powershell -ExecutionPolicy Bypass -File setup.ps1
 $ErrorActionPreference = "Stop"
 
@@ -88,7 +88,7 @@ if ($LASTEXITCODE -ne 0) {
             New-Item -ItemType File -Path $marker -Force | Out-Null
             Write-Host "  [ok] Engine installed (GPU-accelerated)"
         } else {
-            Write-Host "       CUDA wheel failed to install or import - cleaning up and trying the CPU wheel..."
+            Write-Host "       CUDA wheel failed to install or import (often a CUDA runtime mismatch) - trying CPU wheel..."
             Invoke-Native { & $venvPy -m pip uninstall --disable-pip-version-check --yes llama_cpp_python 2>$null } | Out-Null
             $LASTEXITCODE = 0
         }
@@ -135,6 +135,18 @@ if ($LASTEXITCODE -ne 0) {
 } else {
     Write-Host "  [ok] AI engine present"
     if (-not (Test-Path $marker)) { New-Item -ItemType File -Path $marker -Force | Out-Null }
+}
+
+# 4b. local env file (never committed — see .gitignore)
+if (-not (Test-Path ".env")) {
+    if (Test-Path ".env.example") {
+        Copy-Item ".env.example" ".env"
+        Write-Host "  [ok] Created .env from .env.example"
+    } else {
+        Write-Host "  [!] .env.example missing - continuing without .env" -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "  [ok] .env present"
 }
 
 # 5. offline self-test (fast, no model download)

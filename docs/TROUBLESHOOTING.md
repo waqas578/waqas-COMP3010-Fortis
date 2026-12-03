@@ -37,4 +37,4 @@ RuntimeError: Failed to load shared library
 ```
 
 * **Root Cause:** The wheel file `llama.dll` is present on disk, but its CUDA runtime dependencies do not load. The machine exposes CUDA UMD 13.5 via the NVIDIA driver and has no matching CUDA 12.4 toolkit/runtime install for the cu124 wheel. This is a dependency/runtime mismatch, not a missing `llama.dll` file.
-* **Resolution:** *(Pending — fall back to the official CPU wheel and re-verify import.)*
+* **Resolution:** Uninstalled the CUDA wheel and installed the official CPU wheel (`llama-cpp-python` 0.3.38 from the llama.cpp CPU index). Verified with `import llama_cpp` → `OK 0.3.38`. Fortis can run on CPU for Stage 1; GPU acceleration can be revisited later if a matching CUDA runtime/toolkit is installed. Also ensured local config is created from `.env.example` during setup so RAG defaults are present without committing secrets.
