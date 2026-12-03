@@ -20,3 +20,21 @@ At C:\Users\Waqas\Desktop\waqas-COMP3010-Fortis\setup.ps1:76 char:9
 
 * **Root Cause:** `setup.ps1` sets `$ErrorActionPreference = "Stop"`. On a fresh venv, `pip uninstall llama_cpp_python` prints a harmless warning to stderr. PowerShell treats that stderr output as a terminating `NativeCommandError`, so the script aborts before installing `llama-cpp-python`. The script already defines `Invoke-Native` to tolerate native-command stderr, but the `pip uninstall` / `pip install` calls in the llama.cpp section were not wrapped with it.
 * **Resolution:** Wrapped the llama.cpp `pip uninstall` and `pip install` commands in `Invoke-Native` so stderr warnings no longer stop the script. Setup can continue to the engine install step on the next run.
+
+## Issue 2: CUDA `llama-cpp-python` Wheel Installs but Fails to Import
+
+* **Date:** 3 December 2026 (catch-up for 2 December Stage 1 work)
+* **Stage:** Local AI engine install after Issue 1 fix (`llama-cpp-python` CUDA cu124 wheel)
+* **Environment:** Windows 11, Python 3.14.2, NVIDIA GeForce RTX 5060 Laptop GPU, Driver 621.14 (CUDA UMD 13.5). No CUDA Toolkit directory under `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA`.
+* **Symptom:** `pip install` of the official CUDA cu124 wheel (`llama_cpp_python-0.3.37-py3-none-win_amd64.whl`, ~594 MB) completes successfully, but `import llama_cpp` crashes when loading `llama.dll`.
+* **Exact Error Output:**
+
+```text
+FileNotFoundError: Could not find module
+'...\site-packages\llama_cpp\lib\llama.dll' (or one of its dependencies).
+RuntimeError: Failed to load shared library
+'...\site-packages\llama_cpp\lib\llama.dll': Could not find module ...
+```
+
+* **Root Cause:** The wheel file `llama.dll` is present on disk, but its CUDA runtime dependencies do not load. The machine exposes CUDA UMD 13.5 via the NVIDIA driver and has no matching CUDA 12.4 toolkit/runtime install for the cu124 wheel. This is a dependency/runtime mismatch, not a missing `llama.dll` file.
+* **Resolution:** *(Pending — fall back to the official CPU wheel and re-verify import.)*
