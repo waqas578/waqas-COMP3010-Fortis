@@ -98,7 +98,12 @@ def client():
     ("pptx", ".pptx", lambda b: b[:2] == b"PK"),
     ("pdf", ".pdf", lambda b: b[:4] == b"%PDF"),
 ])
-def test_stream_report_request_writes_file_to_report_dir(client, fmt, suffix, check):
+def test_stream_report_request_writes_file_to_report_dir(client, fmt, suffix, check, monkeypatch):
+    # Offline suite has no GGUF loaded; bypass the chat stub gate so report
+    # rendering (with stub_llm above) can still be verified.
+    import core.report_intent as ri
+    monkeypatch.setattr(ri, "is_stub_backend", lambda: False)
+
     eng = _make_engagement(client, "Chat Export Co", f"Stream {fmt}")
     _upload(client, eng["id"], "password=hunter2\n")
 
@@ -122,7 +127,10 @@ def test_stream_report_request_writes_file_to_report_dir(client, fmt, suffix, ch
     assert m and m.group(1) == filename
 
 
-def test_stream_report_request_format_selection(client):
+def test_stream_report_request_format_selection(client, monkeypatch):
+    import core.report_intent as ri
+    monkeypatch.setattr(ri, "is_stub_backend", lambda: False)
+
     eng = _make_engagement(client, "Chat Export Co", "Format Select")
     _upload(client, eng["id"], "password=hunter2\n")
     for text, fmt in (
@@ -181,7 +189,10 @@ def test_stream_summary_question_is_chat_not_report(client, monkeypatch):
 
 # ---- /chat non-streaming parity -------------------------------------------
 
-def test_chat_report_request_writes_file(client):
+def test_chat_report_request_writes_file(client, monkeypatch):
+    import core.report_intent as ri
+    monkeypatch.setattr(ri, "is_stub_backend", lambda: False)
+
     eng = _make_engagement(client, "Chat Export Co", "Non Stream")
     _upload(client, eng["id"], "password=hunter2\n")
     before = _reports_before()
@@ -193,7 +204,10 @@ def test_chat_report_request_writes_file(client):
 
 
 # ---- /report slash command --------------------------------------------------
-def test_report_slash_command_generates_and_downloads(client):
+def test_report_slash_command_generates_and_downloads(client, monkeypatch):
+    import core.report_intent as ri
+    monkeypatch.setattr(ri, "is_stub_backend", lambda: False)
+
     eng = _make_engagement(client, "Slash Co", "Slash Report")
     _upload(client, eng["id"], "password=hunter2\n")
     resp = client.post("/engagements/active", json={"user_id": "local", "engagement_id": eng["id"]})
@@ -212,7 +226,10 @@ def test_report_slash_command_generates_and_downloads(client):
 
 # ---- error surfaces ----------------------------------------------------------
 
-def test_stream_report_without_documents_is_friendly_error(client):
+def test_stream_report_without_documents_is_friendly_error(client, monkeypatch):
+    import core.report_intent as ri
+    monkeypatch.setattr(ri, "is_stub_backend", lambda: False)
+
     eng = _make_engagement(client, "Chat Export Co", "No Docs")
     resp = client.post(
         "/chat/stream",

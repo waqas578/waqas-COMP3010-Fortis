@@ -439,8 +439,10 @@ def test_report_generation_invalid_format(client):
         data={"engagement_id": eng["id"]},
     )
     
+    # allow_stub so the stub-mode 409 gate does not mask format validation
     resp = client.post(
-        "/report/generate", json={"engagement_id": eng["id"], "format": "xlsx"}
+        "/report/generate",
+        json={"engagement_id": eng["id"], "format": "xlsx", "allow_stub": True},
     )
     assert resp.status_code == 400
     assert "format must be one of" in resp.json()["detail"]
@@ -448,7 +450,8 @@ def test_report_generation_invalid_format(client):
 
 def test_report_generation_engagement_not_found(client):
     resp = client.post(
-        "/report/generate", json={"engagement_id": "nonexistent", "format": "docx"}
+        "/report/generate",
+        json={"engagement_id": "nonexistent", "format": "docx", "allow_stub": True},
     )
     assert resp.status_code == 404
 

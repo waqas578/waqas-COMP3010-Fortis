@@ -38,3 +38,19 @@ RuntimeError: Failed to load shared library
 
 * **Root Cause:** The wheel file `llama.dll` is present on disk, but its CUDA runtime dependencies do not load. The machine exposes CUDA UMD 13.5 via the NVIDIA driver and has no matching CUDA 12.4 toolkit/runtime install for the cu124 wheel. This is a dependency/runtime mismatch, not a missing `llama.dll` file.
 * **Resolution:** Uninstalled the CUDA wheel and installed the official CPU wheel (`llama-cpp-python` 0.3.38 from the llama.cpp CPU index). Verified with `import llama_cpp` → `OK 0.3.38`. Fortis can run on CPU for Stage 1; GPU acceleration can be revisited later if a matching CUDA runtime/toolkit is installed. Also ensured local config is created from `.env.example` during setup so RAG defaults are present without committing secrets.
+
+## Issue 3: Offline pytest Failed on Stub Report Gate
+
+* **Date:** 3 December 2026
+* **Stage:** Baseline validation (`pytest desktop/tests/` with `EMBEDDING_BACKEND=hash-stub`)
+* **Symptom:** 10 failures in chat history / chat report export / integration report edge cases. Responses said no model was loaded and refused to write placeholder reports; some HTTP cases returned 409 instead of 400/404.
+* **Root Cause:** Product behaviour correctly gates stub/placeholder reports when no GGUF is loaded. Several tests still assumed offline stub mode would generate report files, or hit the stub 409 gate before format/engagement validation.
+* **Resolution:** Updated the affected tests to monkeypatch `is_stub_backend` only where report rendering must be exercised offline, and to pass `allow_stub=True` on `/report/generate` edge-case checks. Re-ran suite: **239 passed**. See `docs/VALIDATION.md`.
+
+## Issue 4: Headless Startup Appeared Hung on Framework Seeding
+
+* **Date:** 3 December 2026
+* **Stage:** Headless check (`python -m server.app --port 8757`)
+* **Symptom:** Process logged “Seeding framework reference corpus…” and stopped printing; port 8757 was not listening for several minutes when using the default `%APPDATA%\Fortis` data directory after earlier interrupted runs.
+* **Root Cause:** A prior interrupted server left the Chroma persist dir in a bad/locked state. Separately, uvicorn is configured with `log_level="warning"`, so a healthy listen does not print `Uvicorn running`.
+* **Resolution:** Restarted with `EMBEDDING_BACKEND=hash-stub`, `RERANK_BACKEND=none`, and an isolated `FORTIS_DATA_DIR=.\.fortis-data-test`. Confirmed `GET /health` → 200 (degraded: no model yet) and `GET /` → 200 UI. Details in `docs/VALIDATION.md`.
