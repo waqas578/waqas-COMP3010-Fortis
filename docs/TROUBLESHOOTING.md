@@ -1,5 +1,16 @@
 # Fortis Deployment & Troubleshooting Log
 
+## Root-cause summary (Issues 1–4)
+
+Stage 1 on Windows (Python 3.14.2, RTX 5060, driver CUDA 13.5). Each row is the diagnosis; the sections below keep the original error text.
+
+| Issue | What failed | Root cause | Fix |
+|---|---|---|---|
+| 1 | `setup.ps1` stopped during the llama.cpp step | `$ErrorActionPreference = "Stop"` treated pip's "package not installed" stderr warning as a terminating error. The llama.cpp `pip` calls were not wrapped in `Invoke-Native`. | Wrap those `pip uninstall` / `pip install` calls in `Invoke-Native`. |
+| 2 | CUDA cu124 wheel installed, then `import llama_cpp` failed | `llama.dll` was on disk, but the cu124 wheel needs a CUDA 12.4 runtime. This machine only exposes CUDA UMD 13.5 and has no CUDA Toolkit installed. | Remove the CUDA wheel and install the official CPU wheel (`llama-cpp-python` 0.3.38). `import llama_cpp` then succeeds. |
+| 3 | Offline pytest: 10 failed, 229 passed | No GGUF was loaded, so Fortis correctly refused placeholder reports. Older tests still expected a report file, or hit the stub 409 gate before format and engagement checks. | Monkeypatch `is_stub_backend` only where rendering must be tested offline, and pass `allow_stub=True` on the validation-order cases. Re-run: 239 passed. |
+| 4 | Headless server looked stuck after "Seeding framework reference corpus" | A previous interrupted run left `%APPDATA%\Fortis` Chroma in a bad state. Uvicorn also uses `log_level="warning"`, so a healthy server does not print "Uvicorn running". | Restart with `EMBEDDING_BACKEND=hash-stub`, `RERANK_BACKEND=none`, and an isolated `FORTIS_DATA_DIR`. `GET /health` and `GET /` both returned 200. Status stays `degraded` until a GGUF model is downloaded. |
+
 ## Issue 1: `setup.ps1` Aborts on `pip uninstall llama_cpp_python` Warning
 
 * **Date:** 1 December 2026
