@@ -28,6 +28,16 @@ Then in the app: **⚙ Model** → pick a tier (a suggestion is pre-marked for
 your hardware; the ~3.4 GB download happens once) → **+ New engagement** →
 attach a document (📎) → chat.
 
+## Deployment notes (Windows)
+
+Stage 1 setup on this fork is documented separately from the quick start:
+
+- [Windows setup checklist](docs/WINDOWS-SETUP-CHECK.md) — engine import, offline pytest, and headless `/health`.
+- [Troubleshooting log](docs/TROUBLESHOOTING.md) — root causes and fixes (setup script abort, CUDA wheel mismatch, stub-gate tests, headless seed hang).
+- [Validation log](docs/VALIDATION.md) — recorded pytest result (239 passed) and headless probes.
+
+On this machine the working engine is the CPU `llama-cpp-python` wheel. `/health` stays `degraded` until a GGUF model is downloaded from the Model dialog.
+
 ## Model tiers (Qwen3.5, llama.cpp GGUF, auto-suggested by hardware)
 
 | Tier | Size | Runs on |
@@ -115,6 +125,7 @@ there are no telemetry or cloud calls.
 ```
 fortis/
 ├── setup.ps1 / setup.sh       # one-command setup + launch
+├── docs/                      # deployment troubleshooting, checklist, validation
 ├── core/                      # RAG backend (lib): ingestion, Chroma, RAG,
 │   │                          # map-reduce analysis, report renderers,
 │   │                          # report intent, engagement/chat store
