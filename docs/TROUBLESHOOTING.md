@@ -11,6 +11,14 @@ Stage 1 on Windows (Python 3.14.2, RTX 5060, driver CUDA 13.5). Each row is the 
 | 3 | Offline pytest: 10 failed, 229 passed | No GGUF was loaded, so Fortis correctly refused placeholder reports. Older tests still expected a report file, or hit the stub 409 gate before format and engagement checks. | Monkeypatch `is_stub_backend` only where rendering must be tested offline, and pass `allow_stub=True` on the validation-order cases. Re-run: 239 passed. |
 | 4 | Headless server looked stuck after "Seeding framework reference corpus" | A previous interrupted run left `%APPDATA%\Fortis` Chroma in a bad state. Uvicorn also uses `log_level="warning"`, so a healthy server does not print "Uvicorn running". | Restart with `EMBEDDING_BACKEND=hash-stub`, `RERANK_BACKEND=none`, and an isolated `FORTIS_DATA_DIR`. `GET /health` and `GET /` both returned 200. Status stays `degraded` until a GGUF model is downloaded. |
 
+## Note: legacy `OLLAMA_*` settings are unused
+
+* **Date:** 6 December 2026
+* **What you see:** `.env.example` still sets `OLLAMA_MODEL=phi` and `OLLAMA_NUM_PARALLEL=1`.
+* **What the code does:** `core/config.py` states that `OLLAMA_*` variables are no longer used. The desktop engine is llama.cpp. The model is chosen in the app (Qwen3.5 GGUF tier), not by `OLLAMA_MODEL`.
+* **Why it matters:** Changing `OLLAMA_MODEL` in `.env` does not switch the model and is not a deployment failure. The settings that do apply are `EMBEDDING_MODEL`, `MAX_CONTEXT_TOKENS`, `RAG_LEVEL`, and `RERANK_BACKEND`.
+* **Change:** Those two lines are commented as legacy in `.env.example` and left in place so older notes still match the file.
+
 ## Issue 1: `setup.ps1` Aborts on `pip uninstall llama_cpp_python` Warning
 
 * **Date:** 1 December 2026
