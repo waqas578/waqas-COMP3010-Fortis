@@ -1,9 +1,8 @@
 """Skeleton harness for Fortis chat cases.
 
 Talks to a running server (python -m server.app --port 8757). Records
-latency and whether the reply is still the built-in stub. Citation
-accuracy and hallucination rate are left empty until the ground-truth
-scorer is added.
+latency, mention recall, citation accuracy, and a rule-based
+hallucination flag. Scoring rules are in eval/metrics.json.
 
 Example:
     python eval/benchmark.py --cases eval/cases.example.json --out eval/out/smoke.json
@@ -14,11 +13,15 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import sys
 import time
 import uuid
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from score import score_reply
 
 
 STUB_MARKERS = (
@@ -119,22 +122,23 @@ def run(base: str, cases_path: Path) -> dict:
         )
         latency_s = round(time.perf_counter() - started, 3)
         reply = chat.get("reply", str(chat)) if isinstance(chat, dict) else str(chat)
+        stub = _is_stub(reply)
+        scores = score_reply(reply, case, stub)
         rows.append(
             {
                 "id": case_id,
                 "http_status": chat_status,
                 "latency_s": latency_s,
-                "stub_reply": _is_stub(reply),
+                "stub_reply": stub,
                 "reply_excerpt": reply[:400],
-                "citation_accuracy": None,
-                "hallucination_rate": None,
+                **scores,
             }
         )
     return {"base_url": base, "health": health, "cases": rows}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Fortis chat cases and record latency plus stub detection.")
+    parser = argparse.ArgumentParser(description="Run Fortis chat cases and score them against ground truth.")
     parser.add_argument("--base-url", default="http://127.0.0.1:8757")
     parser.add_argument("--cases", required=True, help="JSON list of {id, question, files?}")
     parser.add_argument("--out", required=True, help="Where to write the results JSON")

@@ -1,0 +1,24 @@
+{
+  "metrics": [
+    {
+      "id": "mention_recall",
+      "range": "0 to 1",
+      "definition": "Fraction of ground_truth.required_mentions that appear in the reply, case-insensitive. Measures whether the answer used the artefact."
+    },
+    {
+      "id": "citation_accuracy",
+      "range": "0 to 1, or null",
+      "definition": "Of the CVE IDs and MITRE ATT&CK technique IDs written in the reply, the fraction that are in ground_truth.allowed_citations. A parent technique such as T1566 allows T1566.002. Null when the reply cites no ID."
+    },
+    {
+      "id": "hallucination_rate",
+      "range": "0 or 1",
+      "definition": "1 when the reply is a stub, contains a ground_truth.forbidden_mentions string, or cites an ID outside the allowed list. Otherwise 0. This is a rule on the reply text, not a judgement of every sentence."
+    },
+    {
+      "id": "latency_s",
+      "range": "seconds",
+      "definition": "Wall-clock time for the POST /chat call, including retrieval on the server."
+    }
+  ]
+}

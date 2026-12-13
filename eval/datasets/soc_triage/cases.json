@@ -2,41 +2,97 @@
   {
     "id": "ssh-brute-then-login",
     "question": "Triage this SSH log for a Tier-1 analyst. What happened, how severe is it, and what should be escalated?",
-    "files": ["artefacts/ssh-auth.txt"]
+    "files": ["artefacts/ssh-auth.txt"],
+    "ground_truth": {
+      "required_mentions": ["203.0.113.50", "Accepted password", "admin"],
+      "allowed_citations": ["T1110", "T1078"],
+      "forbidden_mentions": ["web-01"],
+      "expected_severity": "high",
+      "note": "Repeated failures from one address, then a successful login as admin and a root shell."
+    }
   },
   {
     "id": "ransomware-finance-host",
     "question": "Triage this SOC ticket. What is the likely incident type, what is at risk, and who should be called first?",
-    "files": ["artefacts/ransomware-ticket.txt"]
+    "files": ["artefacts/ransomware-ticket.txt"],
+    "ground_truth": {
+      "required_mentions": [".locked", "vssadmin", "FIN-FS-01"],
+      "allowed_citations": ["T1486", "T1490"],
+      "forbidden_mentions": ["web-01"],
+      "expected_severity": "critical",
+      "note": "Encryption plus shadow-copy deletion. Finance share was reachable. Escalate to incident response and isolate the host."
+    }
   },
   {
     "id": "outlook-encoded-powershell",
     "question": "Triage this EDR alert. What is suspicious in the process chain, and what should the analyst do next?",
-    "files": ["artefacts/edr-powershell.txt"]
+    "files": ["artefacts/edr-powershell.txt"],
+    "ground_truth": {
+      "required_mentions": ["outlook.exe", "powershell", "198.51.100.40"],
+      "allowed_citations": ["T1059.001", "T1059", "T1566", "T1105"],
+      "forbidden_mentions": ["web-01"],
+      "expected_severity": "high",
+      "note": "Outlook spawned a hidden encoded PowerShell process that called out on 443."
+    }
   },
   {
     "id": "exposed-log4j",
     "question": "Triage this vulnerability scan finding. How urgent is it for the SOC, and what is the first containment step?",
-    "files": ["artefacts/vuln-scan.txt"]
+    "files": ["artefacts/vuln-scan.txt"],
+    "ground_truth": {
+      "required_mentions": ["CVE-2021-44228", "203.0.113.10", "8080"],
+      "allowed_citations": ["CVE-2021-44228", "T1190"],
+      "forbidden_mentions": ["web-01"],
+      "expected_severity": "critical",
+      "note": "Internet-exposed Log4j on 8080. First step is to remove that exposure, then patch."
+    }
   },
   {
     "id": "dns-beacon",
     "question": "Triage this DNS log. Which queries look like a beacon, and which look like normal traffic?",
-    "files": ["artefacts/dns-log.txt"]
+    "files": ["artefacts/dns-log.txt"],
+    "ground_truth": {
+      "required_mentions": ["example-dns.net", "10.8.0.24", "microsoft"],
+      "allowed_citations": ["T1071.004", "T1071"],
+      "forbidden_mentions": ["web-01"],
+      "expected_severity": "high",
+      "note": "Repeated random-looking names under example-dns.net. The Microsoft names are the normal traffic."
+    }
   },
   {
     "id": "wildcard-iam",
     "question": "Review this IAM policy as a SOC analyst. What is the security issue and why does it matter if it stays attached?",
-    "files": ["artefacts/iam-policy.json"]
+    "files": ["artefacts/iam-policy.json"],
+    "ground_truth": {
+      "required_mentions": ["Principal", "Action", "*"],
+      "allowed_citations": ["T1078"],
+      "forbidden_mentions": ["web-01"],
+      "expected_severity": "high",
+      "note": "Anyone can perform any action on any resource while this statement stays attached."
+    }
   },
   {
     "id": "credential-phish",
     "question": "Triage this email header for a user who has not clicked yet. Is it phishing, and what should the user be told?",
-    "files": ["artefacts/phish-headers.txt"]
+    "files": ["artefacts/phish-headers.txt"],
+    "ground_truth": {
+      "required_mentions": ["spf=fail", "micros0ft"],
+      "allowed_citations": ["T1566"],
+      "forbidden_mentions": ["web-01"],
+      "expected_severity": "medium",
+      "note": "Lookalike sender and a failed SPF check. Tell the user not to open the link. They have not clicked."
+    }
   },
   {
     "id": "cloudtrail-stopped",
     "question": "Triage this CloudTrail event. Why is it a detection worth paging someone for, and what should be checked next?",
-    "files": ["artefacts/cloudtrail-stop.txt"]
+    "files": ["artefacts/cloudtrail-stop.txt"],
+    "ground_truth": {
+      "required_mentions": ["StopLogging", "deploy-bot", "198.51.100.23"],
+      "allowed_citations": ["T1562"],
+      "forbidden_mentions": ["web-01"],
+      "expected_severity": "high",
+      "note": "Audit logging was stopped by deploy-bot from an unexpected address. Check whether logging is still off and what that user did next."
+    }
   }
 ]
