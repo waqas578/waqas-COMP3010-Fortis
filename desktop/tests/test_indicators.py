@@ -42,12 +42,13 @@ def test_phish_and_cloudtrail_and_edr():
 
 def test_defang_and_hashes_and_lowercase_cve():
     text = (
-        "seen 203[.]0[.]113[.]50 and cve-2021-44228 "
+        "seen 203[.]0[.]113[.]50 and cve-2021-44228 T1190 "
         "md5 d41d8cd98f00b204e9800998ecf8427e "
         "sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     )
     found = extract_indicators(text)
     assert found["ipv4"] == ["203.0.113.50"]
     assert found["cves"] == ["CVE-2021-44228"]
+    assert found["techniques"] == ["T1190"]
     assert found["md5"] == ["d41d8cd98f00b204e9800998ecf8427e"]
     assert found["sha256"] == ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"]

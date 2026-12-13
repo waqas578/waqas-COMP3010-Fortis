@@ -100,6 +100,10 @@ def build_chat_messages(
     # most recent turns regardless of how much the UI sends.
     history = (history or [])[-_LLM_HISTORY_WINDOW:]
     context = build_context_block(engagement_id, retrieval_query if retrieval_query is not None else user_message)
+    from .threat_intel import enrichment_block
+    intel = enrichment_block(user_message)
+    if intel:
+        context = f"{context}\n\n{intel}" if context else intel
 
     system_content = SYSTEM_PERSONA
     if role in ROLE_PRESETS:

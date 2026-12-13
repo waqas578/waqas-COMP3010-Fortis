@@ -16,6 +16,7 @@ _DOMAIN = re.compile(
     re.IGNORECASE,
 )
 _CVE = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)
+_TECHNIQUE = re.compile(r"\bT\d{4}(?:\.\d{3})?\b", re.IGNORECASE)
 _HASH = {
     "md5": re.compile(r"\b[a-fA-F0-9]{32}\b"),
     "sha1": re.compile(r"\b[a-fA-F0-9]{40}\b"),
@@ -36,14 +37,15 @@ def _unique(items: list[str]) -> list[str]:
 
 
 def extract_indicators(text: str) -> dict[str, list[str]]:
-    """Return ipv4, domains, md5, sha1, sha256, and cves found in text."""
+    """Return ipv4, domains, md5, sha1, sha256, cves, and ATT&CK technique IDs."""
     normalized = _DEFANG.sub(".", text or "")
     ipv4 = _unique(_IPV4.findall(normalized))
     masked = _IPV4.sub(" ", normalized)
     domains = _unique(_DOMAIN.findall(masked))
     cves = _unique(match.upper() for match in _CVE.findall(normalized))
+    techniques = _unique(match.upper() for match in _TECHNIQUE.findall(normalized))
     hashes = {
         name: _unique(pattern.findall(normalized))
         for name, pattern in _HASH.items()
     }
-    return {"ipv4": ipv4, "domains": domains, "cves": cves, **hashes}
+    return {"ipv4": ipv4, "domains": domains, "cves": cves, "techniques": techniques, **hashes}
