@@ -1,6 +1,6 @@
 # Fortis Deployment & Troubleshooting Log
 
-## Root-cause summary (Issues 1–4)
+## Root-cause summary (Issues 1–5)
 
 Stage 1 on Windows (Python 3.14.2, RTX 5060, driver CUDA 13.5). Each row is the diagnosis; the sections below keep the original error text.
 
@@ -10,6 +10,7 @@ Stage 1 on Windows (Python 3.14.2, RTX 5060, driver CUDA 13.5). Each row is the 
 | 2 | CUDA cu124 wheel installed, then `import llama_cpp` failed | `llama.dll` was on disk, but the cu124 wheel needs a CUDA 12.4 runtime. This machine only exposes CUDA UMD 13.5 and has no CUDA Toolkit installed. | Remove the CUDA wheel and install the official CPU wheel (`llama-cpp-python` 0.3.38). `import llama_cpp` then succeeds. |
 | 3 | Offline pytest: 10 failed, 229 passed | No GGUF was loaded, so Fortis correctly refused placeholder reports. Older tests still expected a report file, or hit the stub 409 gate before format and engagement checks. | Monkeypatch `is_stub_backend` only where rendering must be tested offline, and pass `allow_stub=True` on the validation-order cases. Re-run: 239 passed. |
 | 4 | Headless server looked stuck after "Seeding framework reference corpus" | A previous interrupted run left `%APPDATA%\Fortis` Chroma in a bad state. Uvicorn also uses `log_level="warning"`, so a healthy server does not print "Uvicorn running". | Restart with `EMBEDDING_BACKEND=hash-stub`, `RERANK_BACKEND=none`, and an isolated `FORTIS_DATA_DIR`. `GET /health` and `GET /` both returned 200. Status stays `degraded` until a GGUF model is downloaded. |
+| 5 | Qwen 0.8B file is on disk, but every `/chat` returns HTTP 500 | `llama_backend_init` raises Windows `0xc000001d` (illegal instruction) on an i7-14650HX. The published CPU wheel is the one that imports. An AVX2-only wheel index is not published, and a source rebuild stops on Windows path length. | Open. Answer scores cannot be collected until a wheel that initializes on this CPU is installed. |
 
 ## Note: legacy `OLLAMA_*` settings are unused
 
@@ -73,3 +74,21 @@ RuntimeError: Failed to load shared library
 * **Symptom:** Process logged “Seeding framework reference corpus…” and stopped printing; port 8757 was not listening for several minutes when using the default `%APPDATA%\Fortis` data directory after earlier interrupted runs.
 * **Root Cause:** A prior interrupted server left the Chroma persist dir in a bad/locked state. Separately, uvicorn is configured with `log_level="warning"`, so a healthy listen does not print `Uvicorn running`.
 * **Resolution:** Restarted with `EMBEDDING_BACKEND=hash-stub`, `RERANK_BACKEND=none`, and an isolated `FORTIS_DATA_DIR=.\.fortis-data-test`. Confirmed `GET /health` → 200 (degraded: no model yet) and `GET /` → 200 UI. Details in `docs/VALIDATION.md`.
+
+## Issue 5: Qwen GGUF downloads, then llama.cpp crashes on init
+
+* **Date:** 13 December 2026
+* **Stage:** Pre-enhancement benchmark (`eval/benchmark.py` against `eval/datasets/soc_triage/cases.json`)
+* **What was in place:** `Qwen3.5-0.8B-Q4_K_M.gguf` (532,517,120 bytes) selected in `%APPDATA%\Fortis\models`. `GET /health` returned 200 with `"status": "ok"` before any chat call. Engine package is the official CPU wheel `llama-cpp-python` 0.3.38. CPU is Intel Core i7-14650HX. GPU offload was not used (`n_gpu_layers=0`).
+* **Symptom:** All eight SOC cases returned HTTP 500 in about 0.1–0.4 seconds. No reply text was produced, so mention recall, citation accuracy, and hallucination rate were not scored.
+* **Exact error:**
+
+```text
+ERROR:engine.llama_engine:Failed to load model ...\Qwen3.5-0.8B-Q4_K_M.gguf
+OSError: [WinError -1073741795] Windows Error 0xc000001d
+  File "...\llama_cpp\llama.py", line 208, in __init__
+    llama_cpp.llama_backend_init()
+```
+
+* **Root cause:** `0xc000001d` is an illegal instruction from `llama_backend_init`. `import llama_cpp` succeeds, so this is not the earlier missing-DLL failure. The wheel's CPU binary does not run on this processor. The AVX2 wheel index has no package for this platform, and rebuilding from source stopped because Windows rejected a path inside the llama.cpp sources that is longer than MAX_PATH.
+* **Resolution:** Not fixed in this run. The raw outcome is saved in `eval/results/pre-enhancement.json`. A later wheel that initializes on this CPU is required before a scored before/after comparison.

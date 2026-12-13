@@ -1,0 +1,26 @@
+{
+  "recorded": "2026-12-13",
+  "model": {
+    "tier": "0.8b",
+    "file": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "bytes": 532517120,
+    "engine": "llama-cpp-python 0.3.38 CPU wheel",
+    "n_gpu_layers": 0
+  },
+  "health_before_chat": {
+    "status": "ok",
+    "detail": null
+  },
+  "run_status": "failed",
+  "error": "llama_backend_init raised OSError WinError -1073741795 (0xc000001d, illegal instruction) while loading the GGUF. Every /chat call returned HTTP 500. Mention recall, citation accuracy, and hallucination rate were not scored because no reply text was produced.",
+  "cases": [
+    {"id": "ssh-brute-then-login", "http_status": 500, "latency_s": 0.361, "reply_excerpt": "Internal Server Error"},
+    {"id": "ransomware-finance-host", "http_status": 500, "latency_s": 0.136, "reply_excerpt": "Internal Server Error"},
+    {"id": "outlook-encoded-powershell", "http_status": 500, "latency_s": 0.134, "reply_excerpt": "Internal Server Error"},
+    {"id": "exposed-log4j", "http_status": 500, "latency_s": 0.134, "reply_excerpt": "Internal Server Error"},
+    {"id": "dns-beacon", "http_status": 500, "latency_s": 0.119, "reply_excerpt": "Internal Server Error"},
+    {"id": "wildcard-iam", "http_status": 500, "latency_s": 0.122, "reply_excerpt": "Internal Server Error"},
+    {"id": "credential-phish", "http_status": 500, "latency_s": null, "reply_excerpt": "Internal Server Error"},
+    {"id": "cloudtrail-stopped", "http_status": 500, "latency_s": null, "reply_excerpt": "Internal Server Error"}
+  ]
+}
