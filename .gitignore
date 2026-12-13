@@ -5,6 +5,7 @@ __pycache__/
 .DS_Store
 .llama-cuda-ok
 .fortis-data-test/
+eval/out/
 desktop/data/
 training.zip
 .pytest_cache/
