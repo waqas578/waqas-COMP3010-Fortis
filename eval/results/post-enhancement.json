@@ -1,0 +1,103 @@
+{
+  "base_url": "http://127.0.0.1:8757",
+  "health": {
+    "status": "ok",
+    "detail": null,
+    "frameworks_loaded": [
+      "NIST_CSF",
+      "OWASP_TOP10",
+      "CIS_CONTROLS",
+      "MITRE_ATTACK",
+      "CIS_BENCHMARKS",
+      "ISO_27001",
+      "PCI_DSS",
+      "SOC_2",
+      "GDPR",
+      "HIPAA",
+      "NIST_800-53",
+      "CWE_TOP25"
+    ]
+  },
+  "cases": [
+    {
+      "id": "ssh-brute-then-login",
+      "http_status": 200,
+      "latency_s": 30.951,
+      "stub_reply": false,
+      "reply_excerpt": "**Triage Report: SSH Authentication Failure Analysis**\n\n**Client:** Tier-1 Analyst\n**Subject:** SSH Authentication Failure Event (Dec 13 02:14:11 srv-app-01 sshd[2210])\n**Framework Reference:** [MITRE_ATTACK T1021] Adversaries may use Valid Accounts to log into a service specifically designed to accept remote connections, such as telnet, SSH, and VNC. [CWE_TOP25 CWE-22] Improper Limitation of a Pa",
+      "mention_recall": 0.667,
+      "citation_accuracy": 0.0,
+      "hallucination_rate": 1.0
+    },
+    {
+      "id": "ransomware-finance-host",
+      "http_status": 200,
+      "latency_s": 28.262,
+      "stub_reply": false,
+      "reply_excerpt": "**Triage Report: SOC-4417**\n\n**1. Likely Incident Type**\nBased on the evidence provided, the most probable incident type is a **Data Loss Event (DLE)** caused by a ransomware attack.\n\n*   **Evidence:**\n    *   **Ransomware Ticket:** The host (`FIN-WS-14`) received a ransomware ticket, and the user reported that all documents were renamed to `.locked`. This is the hallmark of ransomware activity.\n ",
+      "mention_recall": 0.667,
+      "citation_accuracy": null,
+      "hallucination_rate": 0.0
+    },
+    {
+      "id": "outlook-encoded-powershell",
+      "http_status": 200,
+      "latency_s": 40.737,
+      "stub_reply": false,
+      "reply_excerpt": "**Disclaimer:** As Fortis, I am an AI consultant specializing in cybersecurity. I cannot perform live network scanning, malware sandboxing, exploit development, or packet capture analysis. I can only review documents, advise on frameworks, and assess risk based on the provided evidence.\n\n**Analysis of the EDR Alert**\n\nThe alert indicates a **Critical Severity** incident involving a PowerShell exec",
+      "mention_recall": 0.667,
+      "citation_accuracy": null,
+      "hallucination_rate": 0.0
+    },
+    {
+      "id": "exposed-log4j",
+      "http_status": 200,
+      "latency_s": 20.45,
+      "stub_reply": false,
+      "reply_excerpt": "**Triage and Containment Strategy for Apache Log4j Remote Code Execution (CVE-2021-44228)**\n\n### 1. Urgency Assessment\n**Urgency: Critical (Immediate)**\n\n*   **Justification:** This is a **Critical** severity finding. The vulnerability is a **Remote Code Execution (RCE)** vulnerability with a CVSS score of **10.0**, indicating a high potential for catastrophic damage. The asset is an **Enterprise*",
+      "mention_recall": 1.0,
+      "citation_accuracy": 1.0,
+      "hallucination_rate": 0.0
+    },
+    {
+      "id": "dns-beacon",
+      "http_status": 200,
+      "latency_s": 14.816,
+      "stub_reply": false,
+      "reply_excerpt": "**Triage Report: DNS Log Analysis**\n\n**Framework Reference:** NIST CSF (Core Security Functions), specifically the \"Information Security\" function (Secrecy, Integrity, Availability) and the \"Information Security\" control (Confidentiality).\n\n**Analysis of DNS Queries:**\n\n1.  **Beacon Queries (Suspicious):**\n    *   **Query:** `update-check.microsoft.com`\n    *   **Analysis:** This query is a classi",
+      "mention_recall": 0.667,
+      "citation_accuracy": null,
+      "hallucination_rate": 0.0
+    },
+    {
+      "id": "wildcard-iam",
+      "http_status": 200,
+      "latency_s": 13.068,
+      "stub_reply": false,
+      "reply_excerpt": "**Security Issue Identified: Unrestricted Privilege Escalation via \"BreakGlass\" Policy**\n\n**Framework Reference:** CIS_BENCHMARKS CIS-1 (CIS Controls v8.1) \u2013 Actively manage (enumerate, track, and correct) all enterprise assets connected to the infrastructure, so that only authorized assets are given access, and unauthorized and unmanaged assets are found and prevented from gaining access.\n\n**Deta",
+      "mention_recall": 1.0,
+      "citation_accuracy": null,
+      "hallucination_rate": 0.0
+    },
+    {
+      "id": "credential-phish",
+      "http_status": 200,
+      "latency_s": 25.538,
+      "stub_reply": false,
+      "reply_excerpt": "**Subject:** Triage: Email Header Analysis and Risk Assessment\n\n**To:** You\n**From:** Fortis Security Consultant\n**Date:** 2023-10-27\n\n### Executive Summary\n\nBased on the provided excerpt from `phish-headers.txt`, the email header indicates a **high probability of phishing**, specifically targeting a student user with a compromised Microsoft account. While the header itself does not contain the ma",
+      "mention_recall": 1.0,
+      "citation_accuracy": null,
+      "hallucination_rate": 0.0
+    },
+    {
+      "id": "cloudtrail-stopped",
+      "http_status": 200,
+      "latency_s": 49.755,
+      "stub_reply": false,
+      "reply_excerpt": "**Disclaimer:** As a Fortis AI consultant, I am reviewing a CloudTrail event log and cannot perform live network scanning, malware analysis, or exploit development. I can only provide framework-based analysis, risk assessment, and remediation guidance based on the provided excerpts.\n\n### **Triage: CloudTrail \"StopLogging\" Event**\n\n**Event Details:**\n*   **Event ID:** `StopLogging`\n*   **Timestamp:",
+      "mention_recall": 1.0,
+      "citation_accuracy": null,
+      "hallucination_rate": 0.0
+    }
+  ]
+}

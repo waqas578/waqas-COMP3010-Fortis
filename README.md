@@ -36,7 +36,24 @@ Stage 1 setup on this fork is documented separately from the quick start:
 - [Troubleshooting log](docs/TROUBLESHOOTING.md) — root causes and fixes (setup script abort, CUDA wheel mismatch, stub-gate tests, headless seed hang).
 - [Validation log](docs/VALIDATION.md) — recorded pytest result (239 passed) and headless probes.
 
-On this machine the working engine is the CPU `llama-cpp-python` wheel. `/health` stays `degraded` until a GGUF model is downloaded from the Model dialog.
+On this machine the published CPU wheel imports, then crashes in `llama_backend_init` with Windows error `0xc000001d`. Rebuilding the native DLLs with AVX-512 turned off loads Qwen3.5 0.8B. Do not re-run `setup.ps1` after that rebuild; it installs the published wheel again. Details are in `docs/TROUBLESHOOTING.md` (Issue 5).
+
+Try the app, with the 0.8B model already downloaded:
+
+```powershell
+.\.venv\Scripts\python.exe desktop\app.py
+```
+
+Create an engagement and ask it to triage `CVE-2021-44228`. The prompt should include the CISA KEV line and a SOC triage brief.
+
+## Evaluation snapshot (13 December 2026)
+
+Same eight cases in `eval/datasets/soc_triage/cases.json`.
+
+| Run | Result |
+|---|---|
+| Pre-enhancement | 8/8 HTTP 500. The model did not load, so no scores. `eval/results/pre-enhancement.json` |
+| Post-enhancement | 8/8 HTTP 200 with Qwen3.5 0.8B, KEV/ATT&CK enrichment, and the triage brief. Mean mention recall 0.834. One case flagged an ATT&CK id outside the allowed list. Mean latency 27.9 s on CPU. `eval/results/post-enhancement.json` |
 
 ## Model tiers (Qwen3.5, llama.cpp GGUF, auto-suggested by hardware)
 
