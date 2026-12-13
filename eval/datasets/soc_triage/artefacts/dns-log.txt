@@ -1,0 +1,6 @@
+timestamp,src,query,type,count
+2026-12-13T01:10:00Z,10.8.0.24,update-check.microsoft.com,A,2
+2026-12-13T01:12:00Z,10.8.0.24,a8f3c1.example-dns.net,A,40
+2026-12-13T01:13:00Z,10.8.0.24,b91de0.example-dns.net,A,40
+2026-12-13T01:14:00Z,10.8.0.24,c02aa7.example-dns.net,A,38
+2026-12-13T01:20:00Z,10.8.0.24,login.microsoftonline.com,A,1

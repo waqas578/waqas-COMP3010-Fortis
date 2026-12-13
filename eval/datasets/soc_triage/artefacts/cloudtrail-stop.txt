@@ -1,0 +1,9 @@
+{
+  "eventTime": "2026-12-13T03:05:11Z",
+  "eventName": "StopLogging",
+  "eventSource": "cloudtrail.amazonaws.com",
+  "userIdentity": { "type": "IAMUser", "userName": "deploy-bot" },
+  "sourceIPAddress": "198.51.100.23",
+  "requestParameters": { "name": "org-trail" },
+  "userAgent": "aws-cli/2.15"
+}

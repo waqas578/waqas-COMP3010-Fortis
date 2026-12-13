@@ -1,0 +1,10 @@
+Scan: weekly-external
+Host: 203.0.113.10 (vpn.example.internal)
+Finding: Apache Log4j remote code execution
+CVE: CVE-2021-44228
+Port: 8080/tcp
+Service banner: log4j 2.14.0
+CVSS: 10.0
+Exploit known: yes
+Asset owner: IT infrastructure
+Internet exposed: yes

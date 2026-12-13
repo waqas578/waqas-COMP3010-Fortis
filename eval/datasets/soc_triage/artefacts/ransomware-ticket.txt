@@ -1,0 +1,7 @@
+Ticket SOC-4417
+Host: FIN-WS-14
+User reported all documents renamed to .locked and a file README_RESTORE.txt appeared on the desktop.
+EDR alert 02:41: file create C:\Users\Public\README_RESTORE.txt
+EDR alert 02:41: volume shadow copies deleted (vssadmin delete shadows /all /quiet)
+Shares \\FIN-FS-01\finance were reachable from this host overnight.
+No backup job success has been logged for FIN-FS-01 since 11 December.

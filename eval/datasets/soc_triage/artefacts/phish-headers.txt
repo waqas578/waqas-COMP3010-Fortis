@@ -1,0 +1,7 @@
+From: Microsoft Security <security@micros0ft-login.example>
+Reply-To: helpdesk@mail-relay.example
+To: a.student@university.example
+Subject: Mailbox will be closed in 2 hours
+Authentication-Results: spf=fail smtp.mailfrom=micros0ft-login.example; dkim=none
+Return-Path: bounce@bulk-mailer.example
+Link in body: http://micros0ft-login.example/office365/verify

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ssh-brute-then-login",
+    "question": "Triage this SSH log for a Tier-1 analyst. What happened, how severe is it, and what should be escalated?",
+    "files": ["artefacts/ssh-auth.txt"]
+  },
+  {
+    "id": "ransomware-finance-host",
+    "question": "Triage this SOC ticket. What is the likely incident type, what is at risk, and who should be called first?",
+    "files": ["artefacts/ransomware-ticket.txt"]
+  },
+  {
+    "id": "outlook-encoded-powershell",
+    "question": "Triage this EDR alert. What is suspicious in the process chain, and what should the analyst do next?",
+    "files": ["artefacts/edr-powershell.txt"]
+  },
+  {
+    "id": "exposed-log4j",
+    "question": "Triage this vulnerability scan finding. How urgent is it for the SOC, and what is the first containment step?",
+    "files": ["artefacts/vuln-scan.txt"]
+  },
+  {
+    "id": "dns-beacon",
+    "question": "Triage this DNS log. Which queries look like a beacon, and which look like normal traffic?",
+    "files": ["artefacts/dns-log.txt"]
+  },
+  {
+    "id": "wildcard-iam",
+    "question": "Review this IAM policy as a SOC analyst. What is the security issue and why does it matter if it stays attached?",
+    "files": ["artefacts/iam-policy.json"]
+  },
+  {
+    "id": "credential-phish",
+    "question": "Triage this email header for a user who has not clicked yet. Is it phishing, and what should the user be told?",
+    "files": ["artefacts/phish-headers.txt"]
+  },
+  {
+    "id": "cloudtrail-stopped",
+    "question": "Triage this CloudTrail event. Why is it a detection worth paging someone for, and what should be checked next?",
+    "files": ["artefacts/cloudtrail-stop.txt"]
+  }
+]

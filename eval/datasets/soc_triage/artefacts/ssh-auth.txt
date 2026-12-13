@@ -1,0 +1,5 @@
+Dec 13 02:14:11 srv-app-01 sshd[2210]: Failed password for root from 203.0.113.50 port 51422 ssh2
+Dec 13 02:14:14 srv-app-01 sshd[2211]: Failed password for root from 203.0.113.50 port 51428 ssh2
+Dec 13 02:14:18 srv-app-01 sshd[2214]: Failed password for admin from 203.0.113.50 port 51440 ssh2
+Dec 13 02:16:02 srv-app-01 sshd[2301]: Accepted password for admin from 203.0.113.50 port 51502 ssh2
+Dec 13 02:16:09 srv-app-01 sudo: admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/bin/bash
