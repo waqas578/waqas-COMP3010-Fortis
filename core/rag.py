@@ -101,9 +101,12 @@ def build_chat_messages(
     history = (history or [])[-_LLM_HISTORY_WINDOW:]
     context = build_context_block(engagement_id, retrieval_query if retrieval_query is not None else user_message)
     from .threat_intel import enrichment_block
+    from .triage import triage_brief
     intel = enrichment_block(user_message)
-    if intel:
-        context = f"{context}\n\n{intel}" if context else intel
+    brief = triage_brief(user_message)
+    extra = "\n\n".join(part for part in (intel, brief) if part)
+    if extra:
+        context = f"{context}\n\n{extra}" if context else extra
 
     system_content = SYSTEM_PERSONA
     if role in ROLE_PRESETS:

@@ -12,6 +12,7 @@ from ..rag import ROLE_PRESETS
 from ..structured import FORMAT_INSTRUCTIONS, REPAIR_INSTRUCTIONS, detect_structured_output_request, reply_has_valid_diagram, is_valid_gfm_table
 from .report import generate_report_result
 from engine import chat, chat_stream
+from .. import triage
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -83,6 +84,7 @@ async def chat_endpoint(req: ChatRequest):
         return {"reply": reply}
     messages = rag.build_chat_messages(req.engagement_id, req.message, req.history, role=role, retrieval_query=retrieval_query)
     reply = await chat(messages)
+    reply = triage.annotate_unverified(reply, messages[-1]["content"])
     await _persist_turn(req.engagement_id, req.message, reply)
     return {"reply": reply}
 
@@ -126,7 +128,11 @@ async def chat_stream_endpoint(req: ChatRequest):
         async for token in chat_stream(messages):
             acc.append(token)
             yield token
-        await _persist_turn(req.engagement_id, req.message, "".join(acc))
+        reply = triage.annotate_unverified("".join(acc), messages[-1]["content"])
+        note = reply[len("".join(acc)):]
+        if note:
+            yield note
+        await _persist_turn(req.engagement_id, req.message, reply)
 
     return StreamingResponse(generator(), media_type="text/plain")
 
